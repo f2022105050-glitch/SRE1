@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Campus Lost & Found Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f2f4f7;margin:0;padding:15px}
+h1{color:#1a3a5f;text-align:center}
+.card{background:white;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 5px #ccc}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}
+button{background:#e63946;color:white;border:0;padding:11px;width:100%;border-radius:6px;font-size:16px;cursor:pointer;margin-top:5px}
+button.green{background:#2a9d8f} button.blue{background:#1d3557}
+.item{border:1px solid #ddd;padding:10px;border-radius:8px;margin:8px 0}
+.badge{background:#ffcc00;padding:3px 8px;border-radius:10px;font-size:12px}
+.nav{display:flex;gap:8px} .nav button{flex:1}
+</style>
+</head>
+<body>
+<h1>🎒 Smart Campus<br>Lost & Found Hub</h1>
+
+<div class="nav">
+<button class="blue" onclick="show('home')">Home</button>
+<button onclick="show('report')">Report Lost</button>
+<button class="green" onclick="show('search')">Search</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="card">
+<h2>Welcome UMT Student</h2>
+<p>Total Items: <b id="count">0</b></p>
+<p>Report lost item, search found item, claim after verification.</p>
+<button onclick="show('report')">+ Report Lost Item</button>
+<button class="green" onclick="show('search')">🔍 Search Items</button>
+</div>
+
+<!-- REPORT -->
+<div id="report" class="card" style="display:none">
+<h2>Report Lost Item</h2>
+<input id="name" placeholder="Item Name * e.g. Wallet">
+<select id="cat"><option value="">Select Category *</option><option>Electronics</option><option>Wallet / Card</option><option>Books</option><option>Keys</option><option>Other</option></select>
+<select id="bld"><option value="">Select Building *</option><option>Main Building</option><option>CS Block</option><option>Library</option><option>Cafeteria</option></select>
+<input id="date" type="date">
+<textarea id="desc" placeholder="Description * e.g. Black wallet with UMT card"></textarea>
+<input id="photo" type="text" placeholder="Photo URL (optional)">
+<button onclick="saveItem()">Submit Report</button>
+<p id="msg" style="color:green"></p>
+</div>
+
+<!-- SEARCH -->
+<div id="search" class="card" style="display:none">
+<h2>Search Items</h2>
+<input id="q" placeholder="Search by name..." onkeyup="render()">
+<select id="fcat" onchange="render()"><option value="">All Category</option><option>Electronics</option><option>Wallet / Card</option><option>Books</option><option>Keys</option><option>Other</option></select>
+<div id="list"></div>
+</div>
+
+<script>
+let items = JSON.parse(localStorage.getItem('lostItems')||'[]');
+function show(id){
+  ['home','report','search'].forEach(x=>document.getElementById(x).style.display='none');
+  document.getElementById(id).style.display='block';
+  if(id=='search'||id=='home') render();
+}
+function saveItem(){
+  let n=document.getElementById('name').value.trim();
+  let c=document.getElementById('cat').value;
+  let b=document.getElementById('bld').value;
+  let d=document.getElementById('date').value;
+  let desc=document.getElementById('desc').value.trim();
+  if(!n||!c||!b||!d||!desc){alert('Please fill all * fields - Validation Failed');return;}
+  items.push({id:Date.now(),name:n,cat:c,bld:b,date:d,desc:desc});
+  localStorage.setItem('lostItems',JSON.stringify(items));
+  document.getElementById('msg').innerText='✅ Item Saved Successfully! CRUD - Create Done';
+  ['name','cat','bld','date','desc'].forEach(i=>document.getElementById(i).value='');
+  render(); show('search');
+}
+function render(){
+  let q=(document.getElementById('q').value||'').toLowerCase();
+  let fc=document.getElementById('fcat').value;
+  let filtered=items.filter(i=>(i.name.toLowerCase().includes(q))&&(!fc||i.cat==fc));
+  document.getElementById('count').innerText=items.length;
+  let html=filtered.length? '':'<p>No items found</p>';
+  filtered.forEach(i=>{
+    html+=`<div class="item"><b>${i.name}</b> <span class="badge">${i.cat}</span><br>� building: ${i.bld} | 📅 ${i.date}<br>${i.desc}<br><button class="blue" onclick="editItem(${i.id})">Edit</button> <button onclick="delItem(${i.id})">Delete</button></div>`;
+  });
+  document.getElementById('list').innerHTML=html;
+}
+function delItem(id){ if(confirm('Delete this item?')){ items=items.filter(i=>i.id!=id); localStorage.setItem('lostItems',JSON.stringify(items)); render(); } }
+function editItem(id){ let it=items.find(i=>i.id==id); let nn=prompt('Edit Item Name',it.name); if(nn){it.name=nn; localStorage.setItem('lostItems',JSON.stringify(items)); render();} }
+render();
+</script>
+</body>
+</html>
