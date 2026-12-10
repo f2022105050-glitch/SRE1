@@ -6,7 +6,7 @@ Centralized web-based platform to report, search and recover lost items at UMT.
 - Hashir Iftikhar
 - Uzair Ijaz
 - Muhammad Shaharyar
-- Muhammad Mohsin
+- Muhammad Mohsin Mehmood
 
 ## Supervisor
 Ms. Ateeqa Naseer
